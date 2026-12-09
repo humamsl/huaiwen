@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="All-in-One PC illustration">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a53e6"/><stop offset=".45" stop-color="#0e2446"/><stop offset="1" stop-color="#050d1c"/></linearGradient>
+    <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fb4ff" stop-opacity="0"/><stop offset=".5" stop-color="#5a8dff" stop-opacity=".85"/><stop offset="1" stop-color="#2f6bff" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd6e2"/><stop offset="1" stop-color="#9aa6b8"/></linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15325f"/><stop offset="1" stop-color="#0a1a33"/></linearGradient>
+  </defs>
+  <ellipse cx="240" cy="332" rx="120" ry="11" fill="#0a1a33" opacity=".12"/>
+  <path d="M214 262 h52 l14 60 h-80 z" fill="url(#stand)"/>
+  <rect x="160" y="318" width="160" height="10" rx="5" fill="#aeb8c8"/>
+  <rect x="52" y="36" width="376" height="232" rx="14" fill="url(#bezel)"/>
+  <rect x="60" y="44" width="360" height="200" rx="7" fill="url(#screen)"/>
+  <g>
+    <path d="M60 196 C 140 150, 210 230, 300 176 S 400 150, 420 168 V244 H60 Z" fill="#2f6bff" opacity=".22"/>
+    <path d="M60 172 C 150 120, 230 214, 320 150 S 400 118, 420 132" fill="none" stroke="url(#wave1)" stroke-width="3"/>
+    <path d="M60 206 C 160 160, 240 236, 330 186 S 404 166, 420 176" fill="none" stroke="url(#wave1)" stroke-width="2" opacity=".6"/>
+  </g>
+  <g transform="translate(222 92)" opacity=".95">
+    <rect width="36" height="36" rx="10" fill="#ffffff" fill-opacity=".1" stroke="#ffffff" stroke-opacity=".25"/>
+    <path d="M10 9.5h4.2v6.7h7.6V9.5H26v17h-4.2v-6.6h-7.6v6.6H10z" fill="#ffffff"/>
+    <path d="M21.8 9.5H26v4l-4.2 2.7z" fill="#5a8dff"/>
+  </g>
+  <rect x="60" y="44" width="360" height="200" rx="7" fill="none" stroke="#ffffff" stroke-opacity=".06"/>
+  <path d="M60 44 L250 44 L120 244 L60 244 Z" fill="#ffffff" opacity=".04"/>
+  <rect x="52" y="244" width="376" height="24" rx="0" fill="#0a1a33"/>
+  <rect x="52" y="254" width="376" height="14" rx="7" fill="#0a1a33"/>
+  <circle cx="240" cy="40" r="2" fill="#5a8dff"/>
+  <rect x="226" y="253" width="28" height="3" rx="1.5" fill="#5a8dff" opacity=".7"/>
+</svg>
