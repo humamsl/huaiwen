@@ -50,8 +50,8 @@
     {{-- ============================== CATEGORIES ============================== --}}
     <section class="py-20 lg:py-24" aria-labelledby="categories-title">
         <div class="container-page">
-            <x-section-header eyebrow="Product Categories" title="Computing solutions for every workspace" subtitle="From powerful desktop towers to elegant all-in-one systems, find the Huaiwen PC that fits the way you work." id="categories-title" />
-            <div class="mt-12 grid gap-6 md:grid-cols-2">
+            <x-section-header eyebrow="Product Categories" title="Computing solutions for every workspace" subtitle="From powerful desktop towers to elegant all-in-one systems and the accessories that complete them, find the Huaiwen PC that fits the way you work." id="categories-title" />
+            <div class="mt-12 grid gap-6 md:grid-cols-2 {{ $categories->count() > 2 ? 'lg:grid-cols-3' : '' }}">
                 @foreach ($categories as $category)
                     <a href="{{ $category->url() }}" class="group relative flex min-h-[260px] overflow-hidden rounded-3xl bg-white p-8 ring-1 ring-slate-200/80 shadow-card transition duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift sm:p-10">
                         <div class="relative z-10 flex max-w-[60%] flex-col">
@@ -62,7 +62,7 @@
                                 {{ $category->published_count }} {{ str('model')->plural($category->published_count) }} · Explore <x-lucide-arrow-right class="size-4" />
                             </span>
                         </div>
-                        <img src="{{ asset(str_contains($category->slug, 'all-in-one') ? 'images/placeholders/aio.svg' : 'images/placeholders/desktop.svg') }}" alt="{{ $category->name }} by Huaiwen PC" loading="lazy" width="480" height="360"
+                        <img src="{{ asset($category->placeholderImage()) }}" alt="{{ $category->name }} by Huaiwen PC" loading="lazy" width="480" height="360"
                              class="absolute -right-6 bottom-0 w-[58%] transition duration-500 ease-out-soft group-hover:scale-105 group-hover:-translate-x-2">
                     </a>
                 @endforeach

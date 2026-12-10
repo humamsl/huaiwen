@@ -22,6 +22,11 @@ class CatalogSeeder extends Seeder
                 'description' => 'Huaiwen All-in-One PCs integrate the computer and display into one elegant design – ideal for clean workspaces, front offices and classrooms.',
                 'meta_title' => 'Huaiwen All in One PC – Elegant AIO Computers',
                 'meta_description' => 'Discover Huaiwen All-in-One PC models: integrated displays, clean design and dependable performance for modern workspaces.'],
+            ['slug' => 'accessories', 'name' => 'Accessories', 'icon' => 'keyboard', 'sort_order' => 3,
+                'tagline' => 'Keyboards, webcams and essentials for your setup',
+                'description' => 'Complete your workspace with accessories from Huaiwen PC – RGB gaming keyboards, keyboard and mouse combos, webcams, USB hubs and mouse pads.',
+                'meta_title' => 'Huaiwen PC Accessories – Keyboards, Webcams & More',
+                'meta_description' => 'Shop Huaiwen PC accessories: RGB gaming keyboards, keyboard and mouse combos, Full HD webcams, USB hubs and mouse pads for your desktop or all-in-one PC.'],
         ];
         foreach ($categories as $c) {
             ProductCategory::updateOrCreate(['slug' => $c['slug']], $c + ['is_active' => true]);

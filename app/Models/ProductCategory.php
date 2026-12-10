@@ -55,4 +55,16 @@ class ProductCategory extends Model
     {
         return $this->icon ?: 'monitor';
     }
+
+    /** Illustration shown for this category (and its products without a photo). */
+    public function placeholderImage(): string
+    {
+        $slug = (string) $this->slug;
+
+        return match (true) {
+            str_contains($slug, 'all-in-one'), str_contains($slug, 'aio') => 'images/placeholders/aio.svg',
+            str_contains($slug, 'accessor') => 'images/placeholders/accessories.svg',
+            default => 'images/placeholders/desktop.svg',
+        };
+    }
 }

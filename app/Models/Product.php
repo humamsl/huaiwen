@@ -155,11 +155,7 @@ class Product extends Model
 
     public function placeholderImage(): string
     {
-        $slug = (string) $this->category?->slug;
-
-        return str_contains($slug, 'all-in-one') || str_contains($slug, 'aio')
-            ? 'images/placeholders/aio.svg'
-            : 'images/placeholders/desktop.svg';
+        return $this->category?->placeholderImage() ?? 'images/placeholders/desktop.svg';
     }
 
     public function imageAltText(): string

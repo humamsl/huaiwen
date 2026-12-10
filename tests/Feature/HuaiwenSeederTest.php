@@ -21,7 +21,7 @@ class HuaiwenSeederTest extends TestCase
         $this->seed(HuaiwenProductSeeder::class);
         $this->seed(HuaiwenProductSeeder::class);
 
-        $this->assertSame(6, Product::count());
+        $this->assertSame(11, Product::count());
         $product = Product::firstWhere('model_number', 'MA008');
         $this->assertTrue($product->isPublished());
         $this->assertSame('all-in-one-pc', $product->category->slug);
@@ -48,11 +48,16 @@ class HuaiwenSeederTest extends TestCase
         $this->seed(HuaiwenProductSeeder::class);
 
         $expected = [
-            'HW-AIO-I5' => ['all-in-one-pc', 12, 2],
-            'HW-AIO-PRO' => ['all-in-one-pc', 24, 2],
-            'HW-AIO-UPS' => ['all-in-one-pc', 12, 0],
-            'HW-MINI-PC' => ['desktop-pc', 36, 2],
-            'HW-GMG-X99' => ['desktop-pc', 36, 2],
+            'MA009' => ['all-in-one-pc', 12, 2],
+            'MA010' => ['all-in-one-pc', 24, 2],
+            'MA011' => ['all-in-one-pc', 12, 0],
+            'MD001' => ['desktop-pc', 36, 2],
+            'MD002' => ['desktop-pc', 36, 2],
+            'AC001' => ['accessories', 12, 3],
+            'AC002' => ['accessories', 12, 2],
+            'AC003' => ['accessories', 12, 0],
+            'AC004' => ['accessories', 12, 0],
+            'AC005' => ['accessories', 12, 0],
         ];
 
         foreach ($expected as $model => [$category, $months, $gallery]) {
@@ -66,14 +71,36 @@ class HuaiwenSeederTest extends TestCase
             $this->get($product->url())->assertOk()->assertSee($product->name);
         }
 
-        $x99 = Product::firstWhere('model_number', 'HW-GMG-X99')->specifications()->get()->keyBy('label');
+        $x99 = Product::firstWhere('model_number', 'MD002')->specifications()->get()->keyBy('label');
         $this->assertSame('Intel X79 / X99 chipset', $x99['Motherboard']->value);
         $this->assertTrue($x99['Graphics']->is_highlight);
         $this->assertSame('Wi-Fi and Bluetooth', $x99['Connectivity']->value);
 
+        $k98 = Product::firstWhere('model_number', 'AC001');
+        $this->assertSame('98 keys with numeric keypad', $k98->specifications()->where('label', 'Keys')->value('value'));
+        $this->assertStringContainsString('HUAIWEN PC Store', $k98->warranty_info);
+
         $this->get('/products')->assertOk()
             ->assertSee('Huaiwen All-in-One PC 23.8&quot; MA008', false)
-            ->assertSee('Huaiwen Gaming Desktop PC X99');
+            ->assertSee('Huaiwen Gaming Desktop PC X99')
+            ->assertSee('Huaiwen Gaming Keyboard K98');
+        $this->get('/products/category/accessories')->assertOk()
+            ->assertSee('Huaiwen Office Mouse Pad')
+            ->assertViewHas('products', fn ($products) => collect($products->items())->every(fn ($p) => $p->category->slug === 'accessories'));
+    }
+
+    public function test_products_with_old_model_numbers_are_renamed_not_duplicated(): void
+    {
+        Storage::fake('public');
+        $old = $this->product(['model_number' => 'HW-GMG-X99', 'slug' => 'huaiwen-gaming-desktop-pc-x99']);
+        $this->serial('REAL0002', '2026-01-01', 36, ['product_id' => $old->id]);
+
+        $this->seed(HuaiwenProductSeeder::class);
+
+        $this->assertSame('MD002', $old->fresh()->model_number);
+        $this->assertSame(1, Product::where('slug', 'huaiwen-gaming-desktop-pc-x99')->count());
+        $this->assertDatabaseMissing('products', ['model_number' => 'HW-GMG-X99']);
+        $this->assertSame($old->id, SerialNumber::firstWhere('serial_number', 'REAL0002')->product_id);
     }
 
     public function test_serial_seeder_registers_label_serial_and_warranty(): void

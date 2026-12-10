@@ -18,9 +18,11 @@ use Illuminate\Http\UploadedFile;
  *   php artisan db:seed --class=HuaiwenProductSeeder --force
  *
  * To add a product: copy one block in labels() and fill it in from the box label.
+ * Model numbers: MA… = All-in-One PC, MD… = Desktop PC, AC… = Accessories.
  * Optional keys (for products sold in several configurations): operating_system, motherboard,
  * ports, power_supply, dimensions, weight, included, highlight, short_description, description,
- * features, meta_title, meta_description. Anything left out is generated from the label fields.
+ * features, warranty_info, meta_title, meta_description. Anything left out is generated from the label fields.
+ * Accessories have no cpu/memory/storage: give them 'specs' (label => value) and their own texts.
  * Product photos (optional) in database/seeders/images/:
  *   main photo     {MODEL}.jpg|png|webp     e.g. MA008.jpg
  *   gallery photos {MODEL}-2.jpg … -9.jpg   e.g. MA008-2.jpg, MA008-3.jpg
@@ -32,6 +34,15 @@ class HuaiwenProductSeeder extends Seeder
 {
     /** Model numbers created by an earlier version of this seeder and no longer sold – removed on run. */
     public const LEGACY_MODELS = ['HW-AIO-C24'];
+
+    /** Old model number => new model number. Existing products are renamed so their photos and serials are kept. */
+    public const RENAMED_MODELS = [
+        'HW-AIO-I5' => 'MA009',
+        'HW-AIO-PRO' => 'MA010',
+        'HW-AIO-UPS' => 'MA011',
+        'HW-MINI-PC' => 'MD001',
+        'HW-GMG-X99' => 'MD002',
+    ];
 
     public string $imageDirectory;
 
@@ -71,10 +82,10 @@ class HuaiwenProductSeeder extends Seeder
             ],
 
             // ── Produk dari listing toko HUAIWEN PC Store (Tokopedia) ─────────
-            // Dijual dalam beberapa konfigurasi. Model number HW-… sementara:
-            // ganti dengan Model Number dari label kemasan bila sudah tersedia.
+            // Dijual dalam beberapa konfigurasi. Model number mengikuti format MA008;
+            // sesuaikan dengan Model Number di label kemasan bila berbeda.
             [
-                'model_number' => 'HW-AIO-I5',
+                'model_number' => 'MA009',
                 'category' => 'all-in-one-pc',
                 'name' => 'Huaiwen All-in-One PC Core i5',
                 'product_color' => 'White',
@@ -107,7 +118,7 @@ class HuaiwenProductSeeder extends Seeder
                 'meta_description' => 'Huaiwen All-in-One PC with Intel Core i5/i7, up to 16GB RAM, 1TB M.2 SSD, IPS Full HD 19–27 inch screen, dual-band Wi-Fi and Bluetooth.',
             ],
             [
-                'model_number' => 'HW-AIO-PRO',
+                'model_number' => 'MA010',
                 'category' => 'all-in-one-pc',
                 'name' => 'Huaiwen All-in-One PC Pro',
                 'product_color' => 'White',
@@ -140,7 +151,7 @@ class HuaiwenProductSeeder extends Seeder
                 'meta_description' => 'Huaiwen All-in-One PC Pro: narrow-bezel IPS Full HD up to 27 inch, Intel Core i5/i7, 16GB RAM, M.2 SSD up to 1TB, 5GHz Wi-Fi and 2-year warranty.',
             ],
             [
-                'model_number' => 'HW-AIO-UPS',
+                'model_number' => 'MA011',
                 'category' => 'all-in-one-pc',
                 'name' => 'Huaiwen All-in-One PC Full Set with UPS',
                 'product_color' => 'White',
@@ -172,7 +183,7 @@ class HuaiwenProductSeeder extends Seeder
                 'meta_description' => 'Huaiwen All-in-One PC full set with UPS backup: Intel Core i5/i7, 16GB RAM, SSD up to 1TB, 19–27 inch Full HD screen and Windows 11.',
             ],
             [
-                'model_number' => 'HW-MINI-PC',
+                'model_number' => 'MD001',
                 'category' => 'desktop-pc',
                 'name' => 'Huaiwen Mini Desktop PC',
                 'product_color' => 'Black',
@@ -202,7 +213,7 @@ class HuaiwenProductSeeder extends Seeder
                 'meta_description' => 'Huaiwen Mini Desktop PC: compact desktop with Intel Core i3/i5, up to 16GB RAM and 512GB SSD, Windows 10 + Office, free keyboard & mouse and 3-year warranty.',
             ],
             [
-                'model_number' => 'HW-GMG-X99',
+                'model_number' => 'MD002',
                 'category' => 'desktop-pc',
                 'name' => 'Huaiwen Gaming Desktop PC X99',
                 'product_color' => 'White',
@@ -233,6 +244,149 @@ class HuaiwenProductSeeder extends Seeder
                 'meta_title' => 'Huaiwen Gaming Desktop PC X99 – Xeon Multi-Core Gaming PC',
                 'meta_description' => 'Huaiwen Gaming Desktop PC X99: Intel Xeon up to 12 cores, 32GB RAM, SSD up to 1TB, graphics up to NVIDIA RTX 3050 Ti 8GB, Windows 10 Pro and 3-year warranty.',
             ],
+            // ── Aksesoris (listing HUAIWEN PC Store) ──────────────────────────
+            [
+                'model_number' => 'AC001',
+                'category' => 'accessories',
+                'highlight' => ['Keys', 'Connection', 'Lighting', 'Features'],
+                'name' => 'Huaiwen Gaming Keyboard K98',
+                'warranty_months' => 12,
+                'featured' => false,
+                'short_description' => 'Compact 98-key wired gaming keyboard with RGB lighting, anti-ghosting, quiet keys and a multimedia volume knob.',
+                'description' => "The Huaiwen Gaming Keyboard K98 packs a full numeric keypad into a compact 98-key layout, saving desk space for wider mouse movement without giving up the keys you use every day.\n\nAnti-ghosting registers every key press accurately – even when several keys are pressed at once – while the quiet keys keep typing calm for late-night sessions and shared rooms. A multimedia knob gives instant control of the volume, and customisable RGB lighting adds style to your setup.\n\nThe wired USB connection keeps latency low and responsiveness high. The K98 is available in several two-tone colour options, also bundled with a matching gaming mouse.",
+                'features' => [
+                    'Compact 98-key layout with numeric keypad',
+                    'Anti-ghosting for accurate multi-key input',
+                    'Quiet keys for low-noise typing',
+                    'Multimedia knob for volume control',
+                    'Customisable RGB lighting',
+                    'Wired USB connection – plug and play',
+                ],
+                'specs' => [
+                    'Type' => 'Wired gaming keyboard',
+                    'Keys' => '98 keys with numeric keypad',
+                    'Connection' => 'USB (wired)',
+                    'Lighting' => 'RGB backlight',
+                    'Features' => 'Anti-ghosting, quiet keys, multimedia volume knob',
+                    'Power Input' => '5V, 100mA',
+                    'Dimensions' => '386 × 151 × 36 mm',
+                    'Weight' => '630 g ± 30 g',
+                    'Color' => 'Two-tone options (e.g. white / grey)',
+                    'Matching Mouse (bundle option)' => '6 buttons, 1200 / 1800 / 2400 / 3600 DPI',
+                ],
+                'warranty_info' => '12-month warranty from HUAIWEN PC Store covering manufacturing defects under normal use. Physical damage caused by misuse is not covered. Keep your proof of purchase for warranty claims.',
+                'meta_title' => 'Huaiwen Gaming Keyboard K98 – 98-Key RGB Wired Keyboard',
+                'meta_description' => 'Huaiwen Gaming Keyboard K98: compact 98-key wired keyboard with numeric keypad, RGB lighting, anti-ghosting, quiet keys and multimedia volume knob.',
+            ],
+            [
+                'model_number' => 'AC002',
+                'category' => 'accessories',
+                'highlight' => ['Connection', 'Lighting', 'Mouse Resolution', 'Color'],
+                'name' => 'Huaiwen RGB Gaming Keyboard & Mouse Combo',
+                'warranty_months' => 12,
+                'featured' => false,
+                'short_description' => 'Wired USB gaming keyboard and mouse set with RGB LED lighting on every key and a 1200 DPI mouse.',
+                'description' => "The Huaiwen RGB Gaming Keyboard & Mouse Combo gives any desk an instant upgrade. Every key is lit with RGB LEDs, and the standard layout means there is nothing new to learn when you switch.\n\nThe set includes a wired gaming keyboard with a 1.5 m cable and a matching 1200 DPI gaming mouse with a 1.4 m cable. Both connect over USB and work as plug and play on desktop PCs, all-in-one PCs and laptops.\n\nAvailable in white and black, with or without the mouse.",
+                'features' => [
+                    'RGB LED lighting on every key',
+                    'Standard full-size keyboard layout',
+                    'Matching 1200 DPI gaming mouse',
+                    'Wired USB – plug and play',
+                    'For desktop PCs, all-in-one PCs and laptops',
+                ],
+                'specs' => [
+                    'Type' => 'Wired gaming keyboard and mouse combo',
+                    'Connection' => 'USB (wired), plug and play',
+                    'Lighting' => 'RGB LED on every key',
+                    'Keyboard Size' => '43 × 12.5 × 3 cm, cable 1.5 m',
+                    'Mouse Size' => '12.3 × 6.8 × 3.8 cm, cable 1.4 m',
+                    'Mouse Resolution' => '1200 DPI',
+                    'Color' => 'White / Black',
+                    'In the Box' => 'Gaming keyboard (with or without mouse, by option)',
+                ],
+                'warranty_info' => '12-month warranty from HUAIWEN PC Store covering manufacturing defects under normal use. Physical damage caused by misuse is not covered. Keep your proof of purchase for warranty claims.',
+                'meta_title' => 'Huaiwen RGB Gaming Keyboard & Mouse Combo',
+                'meta_description' => 'Huaiwen RGB Gaming Keyboard & Mouse Combo: wired USB keyboard with RGB LED on every key and a 1200 DPI gaming mouse, plug and play.',
+            ],
+            [
+                'model_number' => 'AC003',
+                'category' => 'accessories',
+                'highlight' => ['Ports', 'Connection', 'Color'],
+                'name' => 'Huaiwen 4-Port USB Hub',
+                'warranty_months' => 12,
+                'featured' => false,
+                'short_description' => 'Compact 4-port USB hub that adds more USB-A ports to your desktop PC, all-in-one PC or laptop.',
+                'description' => "The Huaiwen 4-Port USB Hub turns one USB port into four, so you can connect a keyboard, mouse, flash drive and printer at the same time.\n\nIts slim, lightweight body sits neatly on the desk or travels in a laptop bag, and the attached USB cable makes it plug and play – no drivers or external power needed.",
+                'features' => [
+                    'Four USB-A ports from a single USB port',
+                    'Plug and play – no driver required',
+                    'Slim, lightweight and portable',
+                ],
+                'specs' => [
+                    'Type' => 'USB hub',
+                    'Ports' => '4× USB-A',
+                    'Connection' => 'Attached USB-A cable, plug and play',
+                    'Color' => 'White',
+                    'Weight' => '100 g (packed)',
+                ],
+                'warranty_info' => '12-month warranty from HUAIWEN PC Store covering manufacturing defects under normal use. Physical damage caused by misuse is not covered. Keep your proof of purchase for warranty claims.',
+                'meta_title' => 'Huaiwen 4-Port USB Hub',
+                'meta_description' => 'Huaiwen 4-Port USB Hub: add four USB-A ports to your desktop PC, all-in-one PC or laptop. Slim, portable and plug and play.',
+            ],
+            [
+                'model_number' => 'AC004',
+                'category' => 'accessories',
+                'highlight' => ['Resolution', 'Microphone', 'Connection', 'Mounting'],
+                'name' => 'Full HD 1080p USB Webcam with Microphone',
+                'warranty_months' => 12,
+                'featured' => false,
+                'short_description' => '1080p Full HD USB webcam with built-in microphone for Zoom, Google Meet, online classes and live streaming.',
+                'description' => "This Full HD 1080p USB webcam brings clear video to meetings, online classes and live streams on any desktop PC, all-in-one PC or laptop.\n\nThe built-in microphone picks up your voice without a separate headset, and the adjustable clip mounts securely on a monitor or laptop screen. Just plug it into a USB port – it works with Zoom, Google Meet and other video apps without extra drivers.",
+                'features' => [
+                    'Full HD 1080p video',
+                    'Built-in microphone',
+                    'Adjustable clip for monitors and laptops',
+                    'USB plug and play',
+                    'Works with Zoom, Google Meet and streaming apps',
+                ],
+                'specs' => [
+                    'Type' => 'USB webcam',
+                    'Resolution' => 'Full HD 1080p',
+                    'Microphone' => 'Built-in',
+                    'Connection' => 'USB, plug and play',
+                    'Mounting' => 'Adjustable clip for monitor / laptop',
+                    'Color' => 'Black',
+                ],
+                'warranty_info' => '12-month warranty from HUAIWEN PC Store covering manufacturing defects under normal use. Physical damage caused by misuse is not covered. Keep your proof of purchase for warranty claims.',
+                'meta_title' => 'Full HD 1080p USB Webcam with Microphone',
+                'meta_description' => 'Full HD 1080p USB webcam with built-in microphone and monitor clip – plug and play for Zoom, Google Meet, online classes and live streaming.',
+            ],
+            [
+                'model_number' => 'AC005',
+                'category' => 'accessories',
+                'highlight' => ['Size', 'Base', 'Color'],
+                'name' => 'Huaiwen Office Mouse Pad',
+                'warranty_months' => 12,
+                'featured' => false,
+                'short_description' => 'Comfortable 25 × 22 cm mouse pad with a soft surface and anti-slip base for work and study.',
+                'description' => "The Huaiwen Office Mouse Pad gives your mouse a smooth, consistent surface for everyday work and study.\n\nThe soft material keeps mouse movement easy and comfortable, and the anti-slip base keeps the pad in place on the desk. Its compact 25 × 22 cm size fits neatly beside any keyboard.",
+                'features' => [
+                    'Soft surface for smooth mouse movement',
+                    'Anti-slip base',
+                    'Compact 25 × 22 cm size',
+                ],
+                'specs' => [
+                    'Type' => 'Mouse pad',
+                    'Size' => '25 × 22 cm',
+                    'Surface' => 'Soft material',
+                    'Base' => 'Anti-slip',
+                    'Color' => 'Black',
+                ],
+                'warranty_info' => '12-month warranty from HUAIWEN PC Store covering manufacturing defects under normal use. Keep your proof of purchase for warranty claims.',
+                'meta_title' => 'Huaiwen Office Mouse Pad – 25 × 22 cm Anti-Slip',
+                'meta_description' => 'Huaiwen Office Mouse Pad: compact 25 × 22 cm mouse pad with a soft surface and anti-slip base for work and study.',
+            ],
+
             // ── Produk berikutnya: salin blok MA008 lalu isi dari labelnya ─
         ];
     }
@@ -241,6 +395,7 @@ class HuaiwenProductSeeder extends Seeder
     {
         $this->call(CatalogSeeder::class);
         $this->removeLegacyProducts($productService);
+        $this->renameModels();
 
         $categories = ProductCategory::pluck('id', 'slug');
         $categoryNames = ProductCategory::pluck('name', 'slug');
@@ -248,8 +403,13 @@ class HuaiwenProductSeeder extends Seeder
 
         foreach ($this->labels() as $i => $label) {
             $isAio = $label['category'] === 'all-in-one-pc';
-            $type = $isAio ? 'all-in-one PC' : 'desktop PC';
-            $summary = trim("{$label['cpu']}, {$label['memory']}, {$label['storage']}".($isAio ? ", {$label['display_screen']} display" : ''));
+            $isPc = isset($label['cpu']);
+            $type = match (true) {
+                $isAio => 'all-in-one PC', $isPc => 'desktop PC', default => 'accessory'
+            };
+            $summary = $isPc
+                ? trim("{$label['cpu']}, {$label['memory']}, {$label['storage']}".($isAio ? ", {$label['display_screen']} display" : ''))
+                : implode(', ', array_slice($label['specs'] ?? [], 0, 3));
             $months = (int) $label['warranty_months'];
             $connectivity = implode(', ', array_filter([$label['wifi'] ?? null, isset($label['lan']) ? "{$label['lan']} LAN" : null]));
             $accessories = $label['included'] ?? (($label['keyboard_mouse'] ?? null) === 'Yes' ? 'Keyboard and mouse' : null);
@@ -258,25 +418,25 @@ class HuaiwenProductSeeder extends Seeder
                 'category_id' => $categories[$label['category']],
                 'name' => $label['name'],
                 'slug' => str($label['name'])->slug()->toString(),
-                'short_description' => $label['short_description'] ?? "Huaiwen {$type} with {$summary}.",
-                'description' => $label['description'] ?? "The {$label['name']} is a {$type} from Huaiwen PC powered by an {$label['cpu']} with {$label['memory']} memory and {$label['storage']} storage".($isAio ? ", built into a {$label['display_screen']} screen" : '').".\n\n"
+                'short_description' => $label['short_description'] ?? "Huaiwen {$type}: {$summary}.",
+                'description' => $label['description'] ?? (! $isPc ? "The {$label['name']} is a Huaiwen PC accessory: {$summary}." : "The {$label['name']} is a {$type} from Huaiwen PC powered by an {$label['cpu']} with {$label['memory']} memory and {$label['storage']} storage".($isAio ? ", built into a {$label['display_screen']} screen" : '').".\n\n"
                     ."It comes with a {$connectivity}".(isset($label['audio']) ? " and {$label['audio']}" : '').($accessories ? ', and includes a '.strtolower($accessories) : '').'. '
-                    .'Every unit carries a serial number on its box label that can be used to verify the warranty online.',
+                    .'Every unit carries a serial number on its box label that can be used to verify the warranty online.'),
                 'features' => $label['features'] ?? array_values(array_filter([
-                    "{$label['cpu']} processor",
-                    "{$label['memory']} memory and {$label['storage']} storage",
+                    $isPc ? "{$label['cpu']} processor" : null,
+                    $isPc ? "{$label['memory']} memory and {$label['storage']} storage" : null,
                     $isAio ? "{$label['display_screen']} display" : null,
                     $connectivity ?: null,
                     $accessories ? "{$accessories} included" : null,
                     "{$months}-month warranty, verifiable by serial number",
                 ])),
                 'image_alt' => "{$label['name']} – {$categoryNames[$label['category']]}",
-                'warranty_info' => "{$months}-month Huaiwen warranty covering manufacturing defects in parts and workmanship under normal use. Physical damage caused by misuse is not covered. The warranty is linked to the serial number printed on the box label and can be verified on the Warranty Check page.",
+                'warranty_info' => $label['warranty_info'] ?? "{$months}-month Huaiwen warranty covering manufacturing defects in parts and workmanship under normal use. Physical damage caused by misuse is not covered. The warranty is linked to the serial number printed on the box label and can be verified on the Warranty Check page.",
                 'default_warranty_months' => $months,
                 'status' => ProductStatus::Published,
                 'is_featured' => (bool) ($label['featured'] ?? false),
                 'sort_order' => $i + 1,
-                'meta_title' => $label['meta_title'] ?? "{$label['name']} – {$label['cpu']}, {$label['memory']}, {$label['storage']}",
+                'meta_title' => $label['meta_title'] ?? "{$label['name']} – {$summary}",
                 'meta_description' => $label['meta_description'] ?? "Huaiwen {$label['model_number']} {$type}: {$summary}, {$connectivity}. Check specifications and verify warranty by serial number.",
             ]);
 
@@ -284,7 +444,7 @@ class HuaiwenProductSeeder extends Seeder
                 $product->forceFill(['published_at' => now()])->save();
             }
 
-            $specs = array_filter([
+            $specs = $label['specs'] ?? array_filter([
                 'Processor' => $label['cpu'],
                 'Motherboard' => $label['motherboard'] ?? null,
                 'Memory (RAM)' => $label['memory'],
@@ -303,7 +463,7 @@ class HuaiwenProductSeeder extends Seeder
                 'Made In' => $label['made_in'] ?? null,
                 'EAN / Barcode' => $label['ean'] ?? null,
             ]);
-            $highlight = $label['highlight'] ?? ['Processor', 'Memory (RAM)', 'Storage', 'Display'];
+            $highlight = $label['highlight'] ?? ($isPc ? ['Processor', 'Memory (RAM)', 'Storage', 'Display'] : []);
 
             $product->specifications()->delete();
             $order = 0;
@@ -335,6 +495,16 @@ class HuaiwenProductSeeder extends Seeder
             ->whereDoesntHave('serialNumbers')
             ->get()
             ->each(fn (Product $p) => $productService->delete($p));
+    }
+
+    /** Give products of an older seeder version their new model number (keeps photos, specs and serials). */
+    protected function renameModels(): void
+    {
+        foreach (self::RENAMED_MODELS as $old => $new) {
+            if (! Product::where('model_number', $new)->exists()) {
+                Product::where('model_number', $old)->update(['model_number' => $new]);
+            }
+        }
     }
 
     /** Gallery photos: {MODEL}-2.jpg, {MODEL}-3.jpg … (only when the product has no gallery yet). */

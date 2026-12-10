@@ -53,7 +53,7 @@ class ProductController extends Controller
                 ->breadcrumbs(['Products' => route('products.index'), $category->name => $category->url()]);
         } else {
             seo()->title('Products – Desktop PC & All-in-One PC Catalog')
-                ->description('Browse the full Huaiwen PC product catalog: desktop computers and all-in-one PCs with detailed specifications and warranty information.')
+                ->description('Browse the full Huaiwen PC product catalog: desktop computers, all-in-one PCs and accessories with detailed specifications and warranty information.')
                 ->breadcrumbs(['Products' => route('products.index')]);
         }
         seo()->canonical($canonical);

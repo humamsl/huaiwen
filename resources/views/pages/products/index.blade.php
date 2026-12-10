@@ -2,7 +2,7 @@
     @include('partials.page-hero', [
         'eyebrow' => $currentCategory ? 'Huaiwen '.$currentCategory->name : 'Product Catalog',
         'title' => $currentCategory ? $currentCategory->name : 'Huaiwen PC Products',
-        'subtitle' => $currentCategory?->description ?? 'Desktop computers and all-in-one PCs engineered for performance, reliability and productivity.',
+        'subtitle' => $currentCategory?->description ?? 'Desktop computers, all-in-one PCs and accessories engineered for performance, reliability and productivity.',
     ])
 
     <section class="py-12 lg:py-16">

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="Keyboard and mouse illustration">
+  <defs>
+    <linearGradient id="kb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4479"/><stop offset=".55" stop-color="#0e2446"/><stop offset="1" stop-color="#050d1c"/></linearGradient>
+    <linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#244d86"/><stop offset="1" stop-color="#081429"/></linearGradient>
+    <linearGradient id="led" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fb4ff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#1542b8"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2f6bff" stop-opacity=".45"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="230" cy="300" rx="190" ry="16" fill="#0a1a33" opacity=".13"/>
+  <ellipse cx="200" cy="230" rx="170" ry="60" fill="url(#glow)"/>
+  <!-- keyboard -->
+  <path d="M40 214 L330 170 L356 250 L66 294 Z" fill="url(#kb)"/>
+  <path d="M66 294 L356 250 L356 258 L66 302 Z" fill="#050d1c"/>
+  <path d="M48 220 L330 177" stroke="url(#led)" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#2a5591" opacity=".9">
+    <path d="M62 226 L96 221 L100 233 L66 238 Z"/><path d="M102 220 L136 215 L140 227 L106 232 Z"/><path d="M142 214 L176 209 L180 221 L146 226 Z"/><path d="M182 208 L216 203 L220 215 L186 220 Z"/><path d="M222 202 L256 197 L260 209 L226 214 Z"/><path d="M262 196 L296 191 L300 203 L266 208 Z"/><path d="M302 190 L320 187 L324 199 L306 202 Z"/>
+    <path d="M68 244 L102 239 L106 251 L72 256 Z"/><path d="M108 238 L142 233 L146 245 L112 250 Z"/><path d="M148 232 L182 227 L186 239 L152 244 Z"/><path d="M188 226 L222 221 L226 233 L192 238 Z"/><path d="M228 220 L262 215 L266 227 L232 232 Z"/><path d="M268 214 L302 209 L306 221 L272 226 Z"/><path d="M308 208 L326 205 L330 217 L312 220 Z"/>
+    <path d="M74 262 L108 257 L112 269 L78 274 Z"/><path d="M114 256 L250 236 L254 248 L118 268 Z"/><path d="M256 235 L290 230 L294 242 L260 247 Z"/><path d="M296 229 L332 224 L336 236 L300 241 Z"/>
+  </g>
+  <!-- mouse -->
+  <path d="M384 200 C384 178 404 166 420 166 C440 166 456 182 454 206 L450 258 C448 276 432 286 416 286 C398 286 384 274 384 256 Z" fill="url(#ms)"/>
+  <path d="M419 168 L419 206" stroke="#0a1a33" stroke-width="2"/>
+  <rect x="414" y="182" width="10" height="18" rx="5" fill="url(#led)"/>
+  <path d="M388 250 C396 270 436 274 450 250" stroke="url(#led)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>
