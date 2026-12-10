@@ -21,7 +21,7 @@ class HuaiwenSeederTest extends TestCase
         $this->seed(HuaiwenProductSeeder::class);
         $this->seed(HuaiwenProductSeeder::class);
 
-        $this->assertSame(1, Product::count());
+        $this->assertSame(6, Product::count());
         $product = Product::firstWhere('model_number', 'MA008');
         $this->assertTrue($product->isPublished());
         $this->assertSame('all-in-one-pc', $product->category->slug);
@@ -41,8 +41,44 @@ class HuaiwenSeederTest extends TestCase
         $this->get($product->url())->assertOk()->assertSee('MA008')->assertSee('Built-In Wi-Fi Module');
     }
 
+    public function test_store_listing_products_are_seeded_with_photos_and_specs(): void
+    {
+        Storage::fake('public');
+
+        $this->seed(HuaiwenProductSeeder::class);
+
+        $expected = [
+            'HW-AIO-I5' => ['all-in-one-pc', 12, 2],
+            'HW-AIO-PRO' => ['all-in-one-pc', 24, 2],
+            'HW-AIO-UPS' => ['all-in-one-pc', 12, 0],
+            'HW-MINI-PC' => ['desktop-pc', 36, 2],
+            'HW-GMG-X99' => ['desktop-pc', 36, 2],
+        ];
+
+        foreach ($expected as $model => [$category, $months, $gallery]) {
+            $product = Product::firstWhere('model_number', $model);
+            $this->assertNotNull($product, "{$model} should be seeded");
+            $this->assertTrue($product->isPublished());
+            $this->assertSame($category, $product->category->slug);
+            $this->assertSame($months, $product->default_warranty_months);
+            $this->assertNotNull($product->image_path, "{$model}.jpg should be attached");
+            $this->assertSame($gallery, $product->images()->count(), "{$model} gallery photos");
+            $this->get($product->url())->assertOk()->assertSee($product->name);
+        }
+
+        $x99 = Product::firstWhere('model_number', 'HW-GMG-X99')->specifications()->get()->keyBy('label');
+        $this->assertSame('Intel X79 / X99 chipset', $x99['Motherboard']->value);
+        $this->assertTrue($x99['Graphics']->is_highlight);
+        $this->assertSame('Wi-Fi and Bluetooth', $x99['Connectivity']->value);
+
+        $this->get('/products')->assertOk()
+            ->assertSee('Huaiwen All-in-One PC 23.8&quot; MA008', false)
+            ->assertSee('Huaiwen Gaming Desktop PC X99');
+    }
+
     public function test_serial_seeder_registers_label_serial_and_warranty(): void
     {
+        Storage::fake('public');
         $this->travelTo('2026-12-10');
         $this->seed(HuaiwenSerialSeeder::class);
 
@@ -59,16 +95,21 @@ class HuaiwenSeederTest extends TestCase
 
     public function test_legacy_sample_data_is_removed_but_products_with_real_serials_are_kept(): void
     {
+        Storage::fake('public');
         $old = $this->product(['model_number' => 'HW-AIO-C24']);
-        $kept = $this->product(['model_number' => 'HW-AIO-PRO']);
         $this->serial('HWS-AC24-2026-0001', '2026-01-01', 12, ['product_id' => $old->id, 'notes' => 'SAMPLE – contoh data']);
-        $this->serial('REAL0001', '2026-01-01', 12, ['product_id' => $kept->id]);
 
         $this->seed(HuaiwenProductSeeder::class);
 
         $this->assertModelMissing($old);
-        $this->assertModelExists($kept);
         $this->assertDatabaseMissing('serial_numbers', ['serial_number' => 'HWS-AC24-2026-0001']);
+
+        $kept = $this->product(['model_number' => 'HW-AIO-C24']);
+        $this->serial('REAL0001', '2026-01-01', 12, ['product_id' => $kept->id]);
+
+        $this->seed(HuaiwenProductSeeder::class);
+
+        $this->assertModelExists($kept);
         $this->assertDatabaseHas('serial_numbers', ['serial_number' => 'REAL0001']);
     }
 

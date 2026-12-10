@@ -12,4 +12,6 @@ Nama file mengikuti **Model Number** di label kemasan:
 - Produk yang sudah punya foto utama / galeri (misalnya di-upload lewat Admin) tidak akan ditimpa.
 - Tanpa foto utama, website menampilkan ilustrasi placeholder.
 
-Sumber foto MA008: toko resmi HUAIWEN PC Store di Tokopedia.
+Sumber foto: toko resmi HUAIWEN PC Store di Tokopedia (MA008, HW-AIO-I5, HW-AIO-PRO,
+HW-AIO-UPS, HW-MINI-PC, HW-GMG-X99). Foto listing yang klaimnya tidak sesuai spesifikasi
+produk (mis. prosesor/VGA/OS berbeda) sengaja tidak dipakai.
