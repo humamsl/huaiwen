@@ -25,7 +25,7 @@
                                 <x-lucide-scan-line class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
                                 <input id="serial_number" name="serial_number" type="text" x-model="serial" value="{{ $serial }}"
                                        required minlength="4" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus
-                                       placeholder="e.g. HWPC20260001"
+                                       placeholder=""
                                        class="form-input h-14 pl-12 font-mono text-base uppercase tracking-wider placeholder:font-sans placeholder:normal-case placeholder:tracking-normal @error('serial_number') form-input-error @enderror"
                                        :class="error && 'form-input-error'" aria-describedby="sn-help">
                             </div>

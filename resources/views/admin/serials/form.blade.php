@@ -16,7 +16,7 @@
         <div class="space-y-6 xl:col-span-2">
             <x-admin.card title="Unit & Product">
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <x-form.input name="serial_number" label="Serial Number" :value="$serial->serial_number" required maxlength="64" class="sm:col-span-2" placeholder="e.g. HWPC20260001"
+                    <x-form.input name="serial_number" label="Serial Number" :value="$serial->serial_number" required maxlength="64" class="sm:col-span-2" placeholder=""
                                   style="text-transform: uppercase; font-family: ui-monospace, monospace; letter-spacing: .04em" help="Must be unique. Letters, numbers, - _ / . only. Saved in uppercase." autocomplete="off" />
                     <div>
                         <label for="f_product_id" class="form-label">Product <span class="text-rose-500">*</span></label>
