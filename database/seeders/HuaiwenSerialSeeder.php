@@ -7,59 +7,70 @@ use App\Models\SerialNumber;
 use App\Models\WarrantyRecord;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use InvalidArgumentException;
 
 /**
- * SAMPLE serial numbers for the Huaiwen catalog (HuaiwenProductSeeder), to try the
- * Warranty Check page. They are NOT real customer units – delete them in
- * Admin → Serial Numbers (search "HWS") before going live, or skip this seeder.
+ * Huaiwen serial numbers, written in the same format as the box label.
  *
  *   php artisan db:seed --class=HuaiwenSerialSeeder --force
+ *
+ * To add a unit: copy one line in units() and fill it in from the box label.
+ * For many units at once use Admin → Import / Export (Excel/CSV) instead.
+ *
+ * Safe to run more than once: serials are matched on serial number and updated.
  */
 class HuaiwenSerialSeeder extends Seeder
 {
-    public const NOTE = 'SAMPLE – contoh data untuk uji Warranty Check, hapus sebelum go-live.';
+    /**
+     * One entry per unit (box label).
+     * Serial format on the label: MODEL + YYMMDD + sequence, e.g. MA008 · 260731 · 022.
+     *
+     * @return list<array{serial_number: string, model_number: string, manufactured_date: string, warranty_start: string, warranty_months: int}>
+     */
+    public function units(): array
+    {
+        return [
+            // ── Contoh dari label kemasan ───────────────────────────────────
+            // Serial No: MA008260731022 · Model Number: MA008 · Manufactured Date: July 2026
+            [
+                'serial_number' => 'MA008260731022',
+                'model_number' => 'MA008',
+                'manufactured_date' => 'July 2026',
+                'warranty_start' => '2026-07-31',   // sesuaikan dengan tanggal pembelian / aktivasi garansi
+                'warranty_months' => 12,
+            ],
+
+            // ── Unit berikutnya: salin blok di atas lalu isi dari labelnya ──
+        ];
+    }
 
     public function run(): void
     {
         $products = Product::pluck('id', 'model_number');
-        if ($products->isEmpty() || ! $products->has('HW-AIO-C24')) {
+        $missing = collect($this->units())->pluck('model_number')->unique()->diff($products->keys());
+        if ($missing->isNotEmpty()) {
             $this->call(HuaiwenProductSeeder::class);
             $products = Product::pluck('id', 'model_number');
         }
 
-        $today = CarbonImmutable::today();
+        foreach ($this->units() as $unit) {
+            $productId = $products[$unit['model_number']]
+                ?? throw new InvalidArgumentException("Model {$unit['model_number']} not found – add it to HuaiwenProductSeeder first.");
+            $start = CarbonImmutable::parse($unit['warranty_start']);
 
-        // [serial, model, warranty start, months] – mix of Active / Expired / Pending
-        $serials = [
-            ['HWS-AC24-2026-0001', 'HW-AIO-C24', $today->subMonths(3), 12],                  // active
-            ['HWS-AC24-2025-0002', 'HW-AIO-C24', $today->subMonths(14), 12],                 // expired
-            ['HWS-AI5-2026-0001', 'HW-AIO-I5', $today->subMonths(6), 12],                    // active
-            ['HWS-AI5-2026-0002', 'HW-AIO-I5', $today->subMonths(11)->subDays(20), 12],     // active – expiring soon
-            ['HWS-APRO-2026-0001', 'HW-AIO-PRO', $today->subMonths(2), 24],                  // active
-            ['HWS-APRO-2027-0002', 'HW-AIO-PRO', $today->addDays(10), 24],                   // pending
-            ['HWS-AUPS-2026-0001', 'HW-AIO-UPS', $today->subMonths(1), 12],                  // active
-            ['HWS-MINI-2026-0001', 'HW-MINI-PC', $today->subMonths(9), 36],                  // active
-            ['HWS-MINI-2022-0002', 'HW-MINI-PC', $today->subYears(4), 36],                   // expired
-            ['HWS-X99-2026-0001', 'HW-GMG-X99', $today->subMonths(4), 36],                   // active
-            ['HWS-X99-2027-0002', 'HW-GMG-X99', $today->addMonth(), 36],                     // pending
-        ];
-
-        foreach ($serials as [$sn, $model, $start, $months]) {
-            $serial = SerialNumber::updateOrCreate(['serial_number' => $sn], [
-                'product_id' => $products[$model],
-                'customer_name' => null,
-                'purchase_date' => $start->isFuture() ? $today : $start,
-                'notes' => self::NOTE,
+            $serial = SerialNumber::updateOrCreate(['serial_number' => SerialNumber::normalize($unit['serial_number'])], [
+                'product_id' => $productId,
+                'notes' => "Manufactured Date: {$unit['manufactured_date']}",
             ]);
 
             WarrantyRecord::updateOrCreate(['serial_number_id' => $serial->id], [
                 'start_date' => $start,
-                'duration_months' => $months,
-                'end_date' => WarrantyRecord::calculateEndDate($start, $months),
+                'duration_months' => $unit['warranty_months'],
+                'end_date' => WarrantyRecord::calculateEndDate($start, $unit['warranty_months']),
                 'coverage' => 'Standard Warranty – Parts & Labour',
             ]);
         }
 
-        $this->command?->info(count($serials).' sample serial numbers seeded (prefix HWS-).');
+        $this->command?->info(count($this->units()).' serial number(s) seeded.');
     }
 }
