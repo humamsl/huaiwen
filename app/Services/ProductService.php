@@ -14,13 +14,23 @@ class ProductService
 {
     public function __construct(protected ImageService $images) {}
 
-    public function save(Product $product, array $data, ?UploadedFile $image = null, bool $removeImage = false): Product
+    /**
+     * @param  list<UploadedFile>  $gallery  new gallery photos to append
+     * @param  list<int>  $removeGallery  ids of gallery photos to remove
+     */
+    public function save(Product $product, array $data, ?UploadedFile $image = null, bool $removeImage = false, array $gallery = [], array $removeGallery = []): Product
     {
         $newImage = $image ? $this->images->storeProductImage($image) : null;
         $oldPaths = [$product->image_path, $product->thumbnail_path];
+        $newGallery = [];
+        $removedGalleryPaths = [];
 
         try {
-            DB::transaction(function () use ($product, $data, $newImage, $removeImage) {
+            foreach ($gallery as $file) {
+                $newGallery[] = $this->images->storeProductImage($file);
+            }
+
+            DB::transaction(function () use ($product, $data, $newImage, $removeImage, $newGallery, $removeGallery, &$removedGalleryPaths) {
                 $status = ProductStatus::from($data['status']);
 
                 $product->fill([
@@ -55,10 +65,14 @@ class ProductService
 
                 $product->save();
                 $this->syncSpecifications($product, $data['specs'] ?? []);
+                $removedGalleryPaths = $this->syncGallery($product, $newGallery, $removeGallery);
             });
         } catch (\Throwable $e) {
             if ($newImage) {
                 $this->images->delete($newImage['image'], $newImage['thumbnail']);
+            }
+            foreach ($newGallery as $stored) {
+                $this->images->delete($stored['image'], $stored['thumbnail']);
             }
             throw $e;
         }
@@ -66,15 +80,39 @@ class ProductService
         if ($newImage || $removeImage) {
             $this->images->delete(...$oldPaths);
         }
+        if ($removedGalleryPaths) {
+            $this->images->delete(...$removedGalleryPaths);
+        }
 
         $this->flushPublicCaches();
 
         return $product;
     }
 
+    /**
+     * Append new gallery photos and remove the selected ones.
+     *
+     * @return list<string|null> storage paths of removed photos (deleted after commit)
+     */
+    protected function syncGallery(Product $product, array $newGallery, array $removeIds): array
+    {
+        $removed = $product->images()->whereKey($removeIds)->get();
+        if ($removed->isNotEmpty()) {
+            $product->images()->whereKey($removed->modelKeys())->delete();
+        }
+
+        $order = (int) $product->images()->max('sort_order');
+        foreach ($newGallery as $stored) {
+            $product->images()->create(['path' => $stored['image'], 'thumbnail_path' => $stored['thumbnail'], 'sort_order' => ++$order]);
+        }
+
+        return $removed->flatMap(fn ($i) => [$i->path, $i->thumbnail_path])->all();
+    }
+
     public function delete(Product $product): void
     {
-        $paths = [$product->image_path, $product->thumbnail_path];
+        $paths = [$product->image_path, $product->thumbnail_path,
+            ...$product->images()->get()->flatMap(fn ($i) => [$i->path, $i->thumbnail_path])->all()];
         $product->delete();
         $this->images->delete(...$paths);
         $this->flushPublicCaches();

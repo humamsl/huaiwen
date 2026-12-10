@@ -1,4 +1,6 @@
-@php($editing = $product->exists)
+@php
+    $editing = $product->exists;
+@endphp
 <x-layouts.admin :title="$editing ? 'Edit Product' : 'Add Product'">
     <x-admin.page-header :title="$editing ? 'Edit: '.$product->name : 'Add Product'" :back="$editing ? route('admin.products.show', $product) : route('admin.products.index')"
                          description="Fields marked * are required. Specifications are fully dynamic — add, remove or reorder rows." />
@@ -100,6 +102,41 @@
                 <x-form.image name="image" label="Main image" :current="$product->image_path ? $product->imageUrl() : null" remove-name="remove_image"
                               help="JPG, PNG or WebP · min 300×300 px · max 4 MB. Automatically compressed to WebP." />
                 <x-form.input name="image_alt" label="Image alt text" :value="$product->image_alt" maxlength="255" class="mt-5" help="Describe the image for accessibility & SEO. Defaults to product name + model." />
+            </x-admin.card>
+
+            <x-admin.card title="Photo Gallery" description="Additional photos shown below the main image (max {{ \App\Http\Requests\Admin\ProductRequest::MAX_GALLERY }}).">
+                @php
+                    $galleryImages = $product->exists ? $product->images : collect();
+                @endphp
+                @if ($galleryImages->isNotEmpty())
+                    <div class="grid grid-cols-3 gap-3">
+                        @foreach ($galleryImages as $photo)
+                            <label class="group relative block cursor-pointer" x-data="{ remove: {{ in_array($photo->id, (array) old('remove_gallery', [])) ? 'true' : 'false' }} }">
+                                <img src="{{ $photo->thumbnailUrl() }}" alt="Gallery photo {{ $loop->iteration }}"
+                                     class="aspect-square w-full rounded-lg bg-slate-50 object-contain ring-1 ring-slate-200 transition" :class="remove && 'opacity-30 ring-red-300'">
+                                <span class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+                                    <input type="checkbox" name="remove_gallery[]" value="{{ $photo->id }}" x-model="remove" class="size-3.5 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                    Remove
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="{{ $galleryImages->isNotEmpty() ? 'mt-5' : '' }}" x-data="{ files: [] }">
+                    <label for="gallery" class="form-label">Add photos</label>
+                    <input type="file" id="gallery" name="gallery[]" multiple accept="image/jpeg,image/png,image/webp"
+                           @change="files = [...$event.target.files].map(f => f.name)"
+                           class="block w-full text-sm text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-navy-800">
+                    <ul class="mt-2 space-y-0.5 text-xs text-slate-500" x-show="files.length" x-cloak>
+                        <template x-for="name in files" :key="name"><li x-text="name"></li></template>
+                    </ul>
+                    <p class="form-help">JPG, PNG or WebP · min 300×300 px · max 4 MB each. Select several files at once.</p>
+                    @error('gallery') <p class="form-error">{{ $message }}</p> @enderror
+                    @foreach ($errors->get('gallery.*') as $messages)
+                        <p class="form-error">{{ $messages[0] }}</p>
+                    @endforeach
+                </div>
             </x-admin.card>
 
             <x-admin.card title="SEO" description="Leave empty to generate automatically.">

@@ -59,7 +59,7 @@ class ProductController extends Controller
     public function store(ProductRequest $request): RedirectResponse
     {
         try {
-            $product = $this->service->save(new Product, $request->validated(), $request->file('image'));
+            $product = $this->service->save(new Product, $request->validated(), $request->file('image'), false, (array) $request->file('gallery', []));
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['image' => $e->getMessage()]);
         }
@@ -69,7 +69,7 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
-        $product->load(['category', 'specifications'])->loadCount('serialNumbers');
+        $product->load(['category', 'specifications', 'images'])->loadCount('serialNumbers');
         $serials = $product->serialNumbers()->with('warranty')->latest()->take(10)->get();
 
         return view('admin.products.show', compact('product', 'serials'));
@@ -77,7 +77,7 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        $product->load('specifications');
+        $product->load(['specifications', 'images']);
         $specs = $product->specifications->map(fn ($s) => [
             'label' => $s->label, 'value' => $s->value, 'is_highlight' => $s->is_highlight, 'placeholder' => '',
         ]);
@@ -88,7 +88,8 @@ class ProductController extends Controller
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
         try {
-            $this->service->save($product, $request->validated(), $request->file('image'), $request->boolean('remove_image'));
+            $this->service->save($product, $request->validated(), $request->file('image'), $request->boolean('remove_image'),
+                (array) $request->file('gallery', []), array_map('intval', (array) $request->input('remove_gallery', [])));
         } catch (RuntimeException $e) {
             return back()->withInput()->withErrors(['image' => $e->getMessage()]);
         }

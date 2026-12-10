@@ -76,7 +76,7 @@ class ProductController extends Controller
         $isPreview = ! $product->isPublished();
         abort_if($isPreview && ! $request->user()?->can('products.manage'), 404);
 
-        $product->load(['category', 'specifications']);
+        $product->load(['category', 'specifications', 'images']);
 
         $related = Product::query()->published()
             ->where('category_id', $product->category_id)
@@ -112,7 +112,7 @@ class ProductController extends Controller
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product->name,
-            'image' => [$product->imageUrl()],
+            'image' => array_column($product->galleryImages(), 'url'),
             'description' => $product->short_description ?: str(strip_tags((string) $product->description))->limit(300)->toString(),
             'sku' => $product->model_number,
             'mpn' => $product->model_number,

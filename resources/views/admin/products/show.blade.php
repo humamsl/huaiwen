@@ -11,7 +11,16 @@
         <div class="space-y-6 xl:col-span-2">
             <x-admin.card>
                 <div class="grid gap-6 md:grid-cols-5">
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->imageAltText() }}" class="aspect-[4/3] w-full rounded-xl bg-slate-50 object-contain p-4 ring-1 ring-slate-200 md:col-span-2">
+                    <div class="md:col-span-2">
+                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->imageAltText() }}" class="aspect-[4/3] w-full rounded-xl bg-slate-50 object-contain p-4 ring-1 ring-slate-200">
+                        @if ($product->images->isNotEmpty())
+                            <div class="mt-3 grid grid-cols-4 gap-2">
+                                @foreach ($product->images as $photo)
+                                    <img src="{{ $photo->thumbnailUrl() }}" alt="Gallery photo {{ $loop->iteration }}" class="aspect-square w-full rounded-lg bg-slate-50 object-contain ring-1 ring-slate-200">
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
                     <dl class="grid grid-cols-2 gap-4 text-sm md:col-span-3">
                         <div><dt class="text-slate-500">Status</dt><dd class="mt-1"><span class="badge {{ $product->isPublished() ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-slate-100 text-slate-600 ring-slate-500/20' }}">{{ $product->status->label() }}</span></dd></div>
                         <div><dt class="text-slate-500">Featured</dt><dd class="mt-1 font-semibold">{{ $product->is_featured ? 'Yes' : 'No' }}</dd></div>

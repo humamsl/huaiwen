@@ -18,10 +18,12 @@ use Illuminate\Http\UploadedFile;
  *   php artisan db:seed --class=HuaiwenProductSeeder --force
  *
  * To add a product: copy one block in labels() and fill it in from the box label.
- * Product photo (optional): database/seeders/images/{MODEL}.jpg|png|webp, e.g. MA008.jpg.
+ * Product photos (optional) in database/seeders/images/:
+ *   main photo     {MODEL}.jpg|png|webp     e.g. MA008.jpg
+ *   gallery photos {MODEL}-2.jpg … -9.jpg   e.g. MA008-2.jpg, MA008-3.jpg
  *
  * Safe to run more than once: products are matched on model number and updated.
- * A product that already has a photo (e.g. uploaded in Admin) keeps it.
+ * A product that already has a main photo / gallery (e.g. uploaded in Admin) keeps it.
  */
 class HuaiwenProductSeeder extends Seeder
 {
@@ -141,6 +143,7 @@ class HuaiwenProductSeeder extends Seeder
             }
 
             $this->attachImage($product, $images);
+            $this->attachGallery($product, $images);
         }
 
         $this->command?->info('Huaiwen products seeded: '.count($this->labels()).'.');
@@ -157,6 +160,30 @@ class HuaiwenProductSeeder extends Seeder
             ->whereDoesntHave('serialNumbers')
             ->get()
             ->each(fn (Product $p) => $productService->delete($p));
+    }
+
+    /** Gallery photos: {MODEL}-2.jpg, {MODEL}-3.jpg … (only when the product has no gallery yet). */
+    protected function attachGallery(Product $product, ImageService $images): void
+    {
+        if ($product->images()->exists()) {
+            return;
+        }
+
+        $order = 0;
+        for ($n = 2; $n <= 9; $n++) {
+            foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+                $path = $this->imageDirectory.DIRECTORY_SEPARATOR."{$product->model_number}-{$n}.{$ext}";
+                if (is_file($path)) {
+                    $stored = $images->storeProductImage(new UploadedFile($path, basename($path), null, null, true));
+                    $product->images()->create(['path' => $stored['image'], 'thumbnail_path' => $stored['thumbnail'], 'sort_order' => ++$order]);
+                    break;
+                }
+            }
+        }
+
+        if ($order) {
+            $this->command?->line("  {$order} gallery photo(s) attached: {$product->model_number}");
+        }
     }
 
     protected function attachImage(Product $product, ImageService $images): void

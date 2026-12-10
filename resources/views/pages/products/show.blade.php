@@ -11,12 +11,43 @@
     <section class="bg-white">
         <div class="container-page pt-8"><x-breadcrumbs /></div>
         <div class="container-page grid gap-10 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
-            <div class="lg:sticky lg:top-28 lg:self-start">
+            @php
+                $gallery = $product->galleryImages();
+            @endphp
+            <div class="lg:sticky lg:top-28 lg:self-start" x-data="{ active: 0, count: {{ count($gallery) }} }"
+                 @keydown.arrow-right.prevent="active = (active + 1) % count" @keydown.arrow-left.prevent="active = (active - 1 + count) % count">
                 <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-50 to-slate-100 ring-1 ring-slate-200/70">
                     <div class="pointer-events-none absolute inset-x-12 bottom-10 top-20 rounded-full bg-electric-500/10 blur-3xl"></div>
-                    <img src="{{ $product->imageUrl() }}" alt="{{ $product->imageAltText() }}" width="1200" height="900" fetchpriority="high"
-                         class="relative aspect-[4/3] w-full object-contain p-8 sm:p-12">
+                    @foreach ($gallery as $i => $photo)
+                        <img src="{{ $photo['url'] }}" alt="{{ $photo['alt'] }}" width="1200" height="900"
+                             @if ($i === 0) fetchpriority="high" @else loading="lazy" x-cloak @endif
+                             x-show="active === {{ $i }}"
+                             class="relative aspect-[4/3] w-full object-contain {{ $i === 0 ? 'p-8 sm:p-12' : 'p-4 sm:p-6' }}">
+                    @endforeach
+
+                    @if (count($gallery) > 1)
+                        <button type="button" @click="active = (active - 1 + count) % count" aria-label="Previous photo"
+                                class="absolute left-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-navy-900 shadow ring-1 ring-slate-200 transition hover:bg-white">
+                            <x-lucide-chevron-left class="size-5" />
+                        </button>
+                        <button type="button" @click="active = (active + 1) % count" aria-label="Next photo"
+                                class="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-navy-900 shadow ring-1 ring-slate-200 transition hover:bg-white">
+                            <x-lucide-chevron-right class="size-5" />
+                        </button>
+                    @endif
                 </div>
+
+                @if (count($gallery) > 1)
+                    <div class="mt-4 grid grid-cols-5 gap-3" role="tablist" aria-label="Product photos">
+                        @foreach ($gallery as $i => $photo)
+                            <button type="button" role="tab" @click="active = {{ $i }}" :aria-selected="active === {{ $i }}"
+                                    class="overflow-hidden rounded-xl bg-white ring-1 transition"
+                                    :class="active === {{ $i }} ? 'ring-2 ring-electric-500' : 'ring-slate-200 hover:ring-slate-300'">
+                                <img src="{{ $photo['thumbnail'] }}" alt="{{ $photo['alt'] }}" loading="lazy" width="160" height="160" class="aspect-square w-full object-contain p-1">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div>

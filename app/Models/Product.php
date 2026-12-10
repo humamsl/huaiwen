@@ -63,6 +63,11 @@ class Product extends Model
         return $this->specifications()->where('is_highlight', true);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function serialNumbers(): HasMany
     {
         return $this->hasMany(SerialNumber::class);
@@ -129,6 +134,23 @@ class Product extends Model
         return $this->thumbnail_path
             ? Storage::disk('public')->url($this->thumbnail_path)
             : $this->imageUrl();
+    }
+
+    /**
+     * Main photo followed by gallery photos, for the product page.
+     *
+     * @return list<array{url: string, thumbnail: string, alt: string}>
+     */
+    public function galleryImages(): array
+    {
+        $main = [['url' => $this->imageUrl(), 'thumbnail' => $this->thumbnailUrl(), 'alt' => $this->imageAltText()]];
+        $images = $this->relationLoaded('images') ? $this->images : $this->images()->get();
+
+        return array_merge($main, $images->values()->map(fn (ProductImage $image, int $i) => [
+            'url' => $image->url(),
+            'thumbnail' => $image->thumbnailUrl(),
+            'alt' => $image->alt ?: $this->imageAltText().' – photo '.($i + 2),
+        ])->all());
     }
 
     public function placeholderImage(): string

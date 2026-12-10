@@ -28,6 +28,7 @@ class HuaiwenSeederTest extends TestCase
         $this->assertSame(12, $product->default_warranty_months);
         $this->assertNotNull($product->image_path, 'MA008.jpg in database/seeders/images should be attached');
         Storage::disk('public')->assertExists([$product->image_path, $product->thumbnail_path]);
+        $this->assertSame(2, $product->images()->count(), 'MA008-2 and MA008-3 should be attached as gallery photos');
 
         $specs = $product->specifications()->pluck('value', 'label');
         $this->assertSame('Intel Core i7-6600U', $specs['Processor']);
