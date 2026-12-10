@@ -26,6 +26,8 @@ class HuaiwenSeederTest extends TestCase
         $this->assertTrue($product->isPublished());
         $this->assertSame('all-in-one-pc', $product->category->slug);
         $this->assertSame(12, $product->default_warranty_months);
+        $this->assertNotNull($product->image_path, 'MA008.jpg in database/seeders/images should be attached');
+        Storage::disk('public')->assertExists([$product->image_path, $product->thumbnail_path]);
 
         $specs = $product->specifications()->pluck('value', 'label');
         $this->assertSame('Intel Core i7-6600U', $specs['Processor']);
